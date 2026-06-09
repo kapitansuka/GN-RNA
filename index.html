@@ -1,0 +1,2827 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#667d2d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="RNA Form">
+  <link rel="manifest" href="rna-manifest.webmanifest">
+  <link rel="icon" href="rna-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="rna-icon.svg">
+  <title>Rapid Needs Assessment Form</title>
+  <style>
+    :root {
+      --brand: #8aa540;
+      --brand-dark: #667d2d;
+      --ink: #28302d;
+      --muted: #66716d;
+      --line: #dfe6df;
+      --panel: #ffffff;
+      --surface: #f6f8f4;
+      --soft: #eef4e8;
+      --danger: #b42318;
+      --warning: #a15c07;
+      --shadow: 0 16px 38px rgba(33, 44, 37, .13);
+      --header-h: 76px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(180deg, #fbfcfa 0%, var(--surface) 100%);
+      min-height: 100vh;
+    }
+
+    button, input, textarea, select { font: inherit; }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app-header {
+      position: fixed;
+      z-index: 40;
+      inset: 0 0 auto 0;
+      height: var(--header-h);
+      display: grid;
+      grid-template-columns: minmax(260px, 1fr) auto;
+      gap: 18px;
+      align-items: center;
+      padding: 12px 22px;
+      background: rgba(255, 255, 255, .94);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .title-block { min-width: 0; }
+
+    .title-block h1 {
+      margin: 0;
+      font-size: clamp(20px, 2.4vw, 30px);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .title-block p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 9px;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .connection-status {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid #bfd5ad;
+      background: #f4f8ee;
+      color: var(--brand-dark);
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .connection-status.offline {
+      border-color: #f6d68e;
+      background: #fff7e8;
+      color: var(--warning);
+    }
+
+    .btn {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: .18s ease;
+      transition-property: background, color, border-color, transform;
+    }
+
+    .btn:hover { transform: translateY(-1px); border-color: #c9d5c7; }
+    .btn.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .btn.primary:hover { background: var(--brand-dark); }
+    .btn.ghost { background: var(--soft); color: var(--brand-dark); border-color: #dce8d0; }
+    .btn.icon { width: 38px; min-height: 38px; justify-content: center; padding: 0; }
+
+    .side-panel {
+      position: fixed;
+      z-index: 35;
+      top: calc(var(--header-h) + 18px);
+      left: 18px;
+      width: 278px;
+      max-width: calc(100vw - 36px);
+      background: rgba(255,255,255,.96);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      transition: transform .22s ease;
+    }
+
+    .side-panel.collapsed { transform: translateX(calc(-100% + 45px)); }
+
+    .side-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 12px 12px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .side-head strong { font-size: 14px; }
+
+    .chevron {
+      color: #fff;
+      background: var(--brand);
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .side-panel.collapsed .chevron { transform: rotate(180deg); }
+
+    .mobile-panel-toggle {
+      display: none;
+      position: fixed;
+      z-index: 45;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      background: var(--brand);
+      color: #fff;
+      box-shadow: var(--shadow);
+      font-size: 20px;
+      place-items: center;
+    }
+
+    .side-nav { padding: 10px; }
+
+    .side-nav a {
+      display: block;
+      color: var(--brand-dark);
+      text-decoration: none;
+      padding: 10px 12px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 14px;
+      background: var(--soft);
+    }
+
+    .side-nav a + a { margin-top: 8px; }
+
+    .side-nav a.active {
+      color: #fff;
+      background: var(--brand);
+    }
+
+    .progress-stack {
+      display: grid;
+      gap: 14px;
+      padding: 4px 14px 14px;
+    }
+
+    .progress-card {
+      display: grid;
+      gap: 7px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .progress-track {
+      height: 9px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e5ebdf;
+    }
+
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--brand);
+      transition: width .2s ease;
+    }
+
+    main {
+      padding: calc(var(--header-h) + 30px) 26px 48px 326px;
+      max-width: 1480px;
+      margin: 0 auto;
+      transition: padding-left .22s ease, max-width .22s ease;
+    }
+
+    body.panel-collapsed main {
+      padding-left: 86px;
+      max-width: 1640px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .section-band {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(34,44,38,.06);
+      overflow: clip;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(90deg, #fff 0%, #f5f9ef 100%);
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 21px;
+      letter-spacing: 0;
+    }
+
+    .form-section { display: none; }
+    .form-section.active { display: block; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--brand-dark);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    form { padding: 22px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field { grid-column: span 6; min-width: 0; }
+    .field.third { grid-column: span 4; }
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      margin: 0 0 7px;
+      color: #34413b;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid #cfdacf;
+      border-radius: 7px;
+      background: #fff;
+      color: var(--ink);
+      min-height: 42px;
+      padding: 10px 11px;
+      outline: none;
+      transition: border-color .16s ease, box-shadow .16s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(138, 165, 64, .18);
+    }
+
+    textarea {
+      min-height: 168px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .hint-row {
+      margin-top: 7px;
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .hint-row .error { color: var(--danger); font-weight: 800; }
+
+    .location-tools {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .table-wrap {
+      width: 100%;
+      margin-top: 18px;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 860px;
+      background: #fff;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 10px 11px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 13px;
+    }
+
+    th {
+      background: #f1f6ec;
+      color: #33422f;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .empty-row {
+      color: var(--muted);
+      text-align: center;
+      padding: 18px;
+    }
+
+    .status-bar {
+      position: fixed;
+      z-index: 60;
+      right: 18px;
+      bottom: 18px;
+      max-width: min(430px, calc(100vw - 36px));
+      display: grid;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      padding: 13px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      box-shadow: var(--shadow);
+      color: var(--ink);
+      font-size: 13px;
+    }
+
+    .toast.error { border-color: #f4b4ad; color: var(--danger); }
+    .toast.warn { border-color: #f6d68e; color: var(--warning); }
+    .toast.ok { border-color: #bfd5ad; color: var(--brand-dark); }
+
+    .submit-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: none;
+      place-items: center;
+      padding: 18px;
+      background: rgba(26, 34, 30, .36);
+      backdrop-filter: blur(2px);
+    }
+
+    .submit-overlay.active { display: grid; }
+
+    .submit-card {
+      width: min(340px, 100%);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: var(--shadow);
+      padding: 24px;
+      text-align: center;
+    }
+
+    .submit-wheel {
+      width: 46px;
+      height: 46px;
+      margin: 0 auto 14px;
+      border: 5px solid #e8eedf;
+      border-top-color: var(--brand);
+      border-radius: 999px;
+      animation: spin .85s linear infinite;
+    }
+
+    .submit-overlay.success .submit-wheel {
+      border-color: var(--brand);
+      animation: none;
+      position: relative;
+    }
+
+    .submit-overlay.success .submit-wheel::after {
+      content: "";
+      position: absolute;
+      left: 13px;
+      top: 7px;
+      width: 13px;
+      height: 23px;
+      border: solid #fff;
+      border-width: 0 4px 4px 0;
+      transform: rotate(45deg);
+    }
+
+    .submit-card strong {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 16px;
+      color: var(--ink);
+    }
+
+    .submit-card span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .map-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 8px 24px rgba(34,44,38,.06);
+      overflow: hidden;
+      margin-top: 18px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 16px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfcfa;
+    }
+
+    .panel-head h3 {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: 0;
+    }
+
+    #map {
+      height: 430px;
+      width: 100%;
+      background: #dfe8d7;
+      border: 0;
+      display: block;
+    }
+
+    .config-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .subsection {
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+    }
+
+    .subsection h3 {
+      margin: 0 0 12px;
+      font-size: 17px;
+      letter-spacing: 0;
+    }
+
+    .population-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+      margin-bottom: 18px;
+    }
+
+    .population-card header {
+      padding: 14px 16px;
+      background: #f7faf4;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      gap: 8px;
+    }
+
+    .location-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .mini-label {
+      display: block;
+      color: #35433c;
+      font-weight: 800;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      margin-bottom: 2px;
+    }
+
+    .matrix-input {
+      min-width: 92px;
+      min-height: 36px;
+      padding: 7px 8px;
+    }
+
+    .total-cell {
+      font-weight: 800;
+      color: var(--brand-dark);
+    }
+
+    .empty-section {
+      border: 1px dashed #cbd8c8;
+      border-radius: 8px;
+      padding: 18px;
+      color: var(--muted);
+      background: #fbfcfa;
+    }
+
+    .summary-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      margin-top: 18px;
+      overflow: hidden;
+    }
+
+    .summary-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .section-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 22px 22px;
+      border-top: 1px solid var(--line);
+      background: #fbfcfa;
+    }
+
+    .check-grid {
+      display: grid;
+      grid-template-columns: auto auto minmax(220px, 1fr);
+      gap: 10px;
+      align-items: center;
+    }
+
+    .check-cell {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 72px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .check-cell input { width: auto; min-height: auto; }
+
+    .heat-map {
+      min-height: 360px;
+      padding: 18px;
+      background:
+        linear-gradient(90deg, rgba(102,125,45,.08) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(102,125,45,.08) 1px, transparent 1px),
+        #f7faf4;
+      background-size: 42px 42px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .heat-point {
+      position: absolute;
+      width: var(--size);
+      height: var(--size);
+      left: var(--x);
+      top: var(--y);
+      transform: translate(-50%, -50%);
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(180,35,24,.75) 0%, rgba(238,145,58,.45) 48%, rgba(138,165,64,.12) 72%, rgba(138,165,64,0) 100%);
+      border: 1px solid rgba(180,35,24,.28);
+    }
+
+    .heat-label {
+      position: absolute;
+      left: var(--x);
+      top: calc(var(--y) + var(--size) / 2);
+      transform: translateX(-50%);
+      max-width: 150px;
+      padding: 5px 7px;
+      border-radius: 6px;
+      background: rgba(255,255,255,.9);
+      color: var(--ink);
+      font-size: 11px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(34,44,38,.12);
+    }
+
+    .heat-empty {
+      display: grid;
+      place-items: center;
+      height: 100%;
+      min-height: 300px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .heat-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      align-items: center;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfcf8;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .heat-legend strong {
+      color: var(--ink);
+    }
+
+    .heat-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .heat-dot {
+      display: inline-block;
+      width: var(--dot-size);
+      height: var(--dot-size);
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(180,35,24,.76) 0%, rgba(238,145,58,.5) 55%, rgba(138,165,64,.16) 100%);
+      border: 1px solid rgba(180,35,24,.28);
+    }
+
+    .review-list {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .review-list li {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .review-list strong { color: var(--brand-dark); }
+
+    .apps-script {
+      margin: 18px 22px 22px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfa;
+    }
+
+    .apps-script summary {
+      cursor: pointer;
+      padding: 13px 14px;
+      font-weight: 800;
+      color: var(--brand-dark);
+    }
+
+    .apps-script pre {
+      margin: 0;
+      padding: 0 14px 14px;
+      overflow: auto;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #26302b;
+    }
+
+    @media (max-width: 1120px) {
+      .app-header {
+        grid-template-columns: 1fr;
+        height: auto;
+        min-height: var(--header-h);
+      }
+
+      .header-actions { justify-content: flex-start; }
+      .side-panel { top: 132px; }
+      main { padding: 150px 18px 42px 76px; }
+      body.panel-collapsed main { padding-left: 76px; }
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      :root { --header-h: 72px; }
+      .app-header { padding: 10px 12px; gap: 10px; }
+      .brand-lockup { align-items: flex-start; }
+      .title-block h1 { font-size: 19px; }
+      .title-block p { display: none; }
+      .header-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+      .connection-status { grid-column: 1 / -1; width: 100%; }
+      .btn { justify-content: center; padding-inline: 10px; }
+      .side-panel {
+        left: 0;
+        top: 146px;
+        width: min(288px, calc(100vw - 58px));
+        max-width: calc(100vw - 58px);
+        border-radius: 0 8px 8px 0;
+      }
+      .side-panel.collapsed { transform: translateX(calc(-100% - 2px)); }
+      .side-panel .chevron {
+        position: absolute;
+        right: -44px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 40px;
+        height: 40px;
+        font-size: 22px;
+        box-shadow: var(--shadow);
+      }
+      .side-panel.collapsed .chevron { transform: translateY(-50%) rotate(180deg); }
+      body.panel-collapsed .mobile-panel-toggle { display: grid; }
+      main { padding: 162px 10px 36px 10px; }
+      body.panel-collapsed main { padding-left: 10px; }
+      .section-title, form { padding: 16px; }
+      .field, .field.third { grid-column: 1 / -1; }
+      .location-tools { grid-template-columns: 1fr; }
+      .location-strip { grid-template-columns: 1fr; }
+      #map { height: 330px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand-lockup">
+      <div class="title-block">
+        <h1>Rapid Needs Assessment Form</h1>
+        <p>Section A: Emergency Details</p>
+      </div>
+    </div>
+    <div class="header-actions" aria-label="Form actions">
+      <button class="btn ghost" type="button" id="saveDraftBtn">Save Draft</button>
+      <button class="btn" type="button" id="refreshBtn">Refresh</button>
+      <button class="btn" type="button" id="downloadWordBtn">Download Word File</button>
+      <button class="btn primary" type="button" id="submitBtn">Submit</button>
+      <span class="connection-status" id="connectionStatus">Online</span>
+    </div>
+  </header>
+
+  <button class="mobile-panel-toggle" type="button" id="mobilePanelToggle" aria-label="Show side panel">&#8250;</button>
+
+  <aside class="side-panel" id="sidePanel" aria-label="Sections">
+    <div class="side-head">
+      <strong>Form Sections</strong>
+      <button class="chevron" type="button" id="togglePanel" aria-label="Hide or show side panel">&#8249;</button>
+    </div>
+    <nav class="side-nav">
+      <a href="#section-a" data-section-link="section-a">Section A: Emergency Details</a>
+      <a href="#section-b" data-section-link="section-b">Section B: Affected Population</a>
+      <a href="#section-c" data-section-link="section-c">Section C: Needs Assessment</a>
+      <a href="#section-d" data-section-link="section-d">Section D: Coordination</a>
+      <a href="#section-e" data-section-link="section-e">Section E: Other Details</a>
+      <a href="#section-review" data-section-link="section-review">Review and Summary</a>
+    </nav>
+    <div class="progress-stack">
+      <div class="progress-card">
+        <div class="progress-label"><span>General Progress</span><span id="generalProgressText">0%</span></div>
+        <div class="progress-track"><div class="progress-fill" id="generalProgressFill"></div></div>
+      </div>
+      <div class="progress-card">
+        <div class="progress-label"><span>Section Progress</span><span id="sectionProgressText">0%</span></div>
+        <div class="progress-track"><div class="progress-fill" id="sectionProgressFill"></div></div>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="layout">
+      <section class="section-band" id="formContainer">
+        <div class="form-section active" id="section-a" data-section="section-a">
+        <div class="section-title">
+          <h2>Section A: Emergency Details</h2>
+          <span class="badge">RNA v1</span>
+        </div>
+
+        <form id="rnaForm" novalidate>
+          <div class="grid">
+            <div class="field third">
+              <label for="alertLevel">Alert Level</label>
+              <select id="alertLevel" name="alertLevel">
+                <option value="">Choose 1</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+              </select>
+            </div>
+
+            <div class="field third">
+              <label for="assessmentFrom">Date of Assessment: From</label>
+              <input id="assessmentFrom" name="assessmentFrom" type="date">
+            </div>
+
+            <div class="field third">
+              <label for="assessmentTo">Date of Assessment: To</label>
+              <input id="assessmentTo" name="assessmentTo" type="date">
+            </div>
+
+            <div class="field">
+              <label for="hazardType">Type of Hazard</label>
+              <select id="hazardType" name="hazardType">
+                <option value="">Choose 1</option>
+                <option value="Natural">Natural</option>
+                <option value="Technological/Man-Made">Technological/Man-Made</option>
+                <option value="Biological">Biological</option>
+                <option value="Chemical">Chemical</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="hazardSubType">Sub-Type</label>
+              <select id="hazardSubType" name="hazardSubType" disabled>
+                <option value="">Choose hazard type first</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="detailedHazard">Detailed Hazard</label>
+              <select id="detailedHazard" name="detailedHazard" disabled>
+                <option value="">Choose Natural sub-type first</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="eventDate">Date of Event</label>
+              <input id="eventDate" name="eventDate" type="date">
+            </div>
+
+            <div class="field">
+              <label for="emergencyName">Name of Emergency</label>
+              <input id="emergencyName" name="emergencyName" type="text" placeholder="Example: Mindanao earthquake">
+            </div>
+
+            <div class="field full">
+              <label for="emergencyDescription">Description of Emergency</label>
+              <textarea id="emergencyDescription" name="emergencyDescription" maxlength="16000"></textarea>
+              <div class="hint-row">
+                <span id="descriptionHint">Maximum 2,000 words.</span>
+                <span id="wordCount">0 / 2,000 words</span>
+              </div>
+            </div>
+
+            <div class="field full">
+              <label>Geographic Location</label>
+              <div class="grid">
+                <div class="field third">
+                  <label for="regionInput">Region</label>
+                  <select id="regionInput">
+                    <option value="">Select region</option>
+                  </select>
+                </div>
+                <div class="field third">
+                  <label for="provinceInput">Province</label>
+                  <select id="provinceInput">
+                    <option value="">Select province</option>
+                  </select>
+                </div>
+                <div class="field third">
+                  <label for="cityInput">Municipality/City</label>
+                  <select id="cityInput">
+                    <option value="">Select municipality/city</option>
+                  </select>
+                </div>
+                <div class="field third">
+                  <label for="barangayInput">Barangay</label>
+                  <select id="barangayInput">
+                    <option value="">Select barangay</option>
+                  </select>
+                </div>
+                <div class="field third">
+                  <label for="latInput">Latitude</label>
+                  <input id="latInput" type="number" step="any" placeholder="Optional">
+                </div>
+                <div class="field third">
+                  <label for="lngInput">Longitude</label>
+                  <input id="lngInput" type="number" step="any" placeholder="Optional">
+                </div>
+                <div class="field third">
+                  <label for="affectedHouseholds">Affected Households</label>
+                  <input id="affectedHouseholds" type="number" min="0" step="1" placeholder="0">
+                </div>
+                <div class="field third">
+                  <label for="affectedIndividuals">Affected Individuals</label>
+                  <input id="affectedIndividuals" type="number" min="0" step="1" placeholder="0">
+                </div>
+              </div>
+              <div class="location-tools">
+                <p class="config-note" id="locationStatus">Location data loads from PSGC Cloud. Partial entries can still be added.</p>
+                <button class="btn" type="button" id="findCoordsBtn">Find Coordinates</button>
+                <button class="btn primary" type="button" id="addLocationBtn">Add Location</button>
+              </div>
+              <div class="table-wrap" aria-live="polite">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Region</th>
+                      <th>Province</th>
+                      <th>Municipality/City</th>
+                      <th>Barangay</th>
+                      <th>Lat/Long</th>
+                      <th>Affected Households</th>
+                      <th>Affected Individuals</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="locationRows">
+                    <tr><td colspan="8" class="empty-row">No locations added yet.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </form>
+        <section class="map-card">
+          <div class="panel-head">
+            <h3>Heat Map of Affected Communities</h3>
+            <span class="badge" id="populationTotal">0 individuals</span>
+          </div>
+          <div style="padding: 14px 16px; border-bottom: 1px solid var(--line);">
+            <label for="boundaryUpload">Boundary file for heat map</label>
+            <input id="boundaryUpload" type="file" accept=".json,.geojson,.zip,.shp">
+            <p class="config-note" id="boundaryStatus">Add affected locations to generate a heat map. GeoJSON boundaries can be previewed; zipped shapefiles should be converted to GeoJSON for browser preview.</p>
+          </div>
+          <div class="heat-legend" aria-label="Heat map legend by municipality or barangay">
+            <strong>Legend: Municipality/Barangay</strong>
+            <span><i class="heat-dot" style="--dot-size: 10px;"></i>Low</span>
+            <span><i class="heat-dot" style="--dot-size: 16px;"></i>Medium</span>
+            <span><i class="heat-dot" style="--dot-size: 24px;"></i>High</span>
+          </div>
+          <div id="heatMap" class="heat-map" role="img" aria-label="Heat map showing number of affected people by location">
+            <div class="heat-empty">No affected population data added yet.</div>
+          </div>
+        </section>
+        <div class="section-actions">
+          <button class="btn" type="button" data-section-back>Back</button>
+          <button class="btn primary" type="button" data-section-next>Proceed to Section B</button>
+        </div>
+        </div>
+
+        <div class="form-section" id="section-b" data-section="section-b">
+        <div class="section-title">
+          <h2>Section B: Affected Population</h2>
+          <span class="badge">Auto-linked to locations</span>
+        </div>
+        <form id="populationForm" novalidate>
+          <div id="populationSections">
+            <div class="empty-section">Add a geographic location in Section A to create the affected population table.</div>
+          </div>
+        </form>
+        <div class="section-actions">
+          <button class="btn" type="button" data-section-back>Back to Section A</button>
+          <button class="btn primary" type="button" data-section-next>Proceed to Section C</button>
+        </div>
+        </div>
+
+        <div class="form-section" id="section-c" data-section="section-c">
+        <div class="section-title">
+          <h2>Section C: Needs Assessment</h2>
+          <span class="badge">Risk and survival rating</span>
+        </div>
+        <form id="needsForm" novalidate>
+          <div class="grid">
+            <div class="field">
+              <label for="needsLocation">Location</label>
+              <select id="needsLocation">
+                <option value="">Use latest location or choose one</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="needsSector">Sector</label>
+              <select id="needsSector">
+                <option value="">Select Sector</option>
+                <option value="Health">Health</option>
+                <option value="Nutrition">Nutrition</option>
+                <option value="WASH">WASH</option>
+                <option value="Food Security and Livelihood">Food Security and Livelihood</option>
+                <option value="Shelter">Shelter</option>
+                <option value="Protection">Protection</option>
+                <option value="Education">Education</option>
+                <option value="Camp Management">Camp Management</option>
+                <option value="Multi-Purpose Cash/Markets">Multi-Purpose Cash/Markets</option>
+                <option value="Early Recovery/Community Infrastructure">Early Recovery/Community Infrastructure</option>
+                <option value="Supplies and Logistics">Supplies and Logistics</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="needsGrade">Grade Level</label>
+              <select id="needsGrade">
+                <option value="">Select Grade Level</option>
+                <option value="Grade 1 - Extreme Survival Risk">Grade 1 - Extreme Survival Risk</option>
+                <option value="Grade 2 - High Risk">Grade 2 - High Risk</option>
+                <option value="Grade 3 - Moderate Risk">Grade 3 - Moderate Risk</option>
+                <option value="Grade 4 - Low Risk">Grade 4 - Low Risk</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="needsObservation">Observations</label>
+              <select id="needsObservation" disabled>
+                <option value="">Select sector and grade level first</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="needsAdditionalInfo">Additional Information/Observation</label>
+              <textarea id="needsAdditionalInfo"></textarea>
+            </div>
+            <div class="field third">
+              <label for="priorityNeed1">Priority Need 1</label>
+              <input id="priorityNeed1" type="text">
+            </div>
+            <div class="field third">
+              <label for="priorityNeed2">Priority Need 2</label>
+              <input id="priorityNeed2" type="text">
+            </div>
+            <div class="field third">
+              <label for="priorityNeed3">Priority Need 3</label>
+              <input id="priorityNeed3" type="text">
+            </div>
+          </div>
+          <div class="summary-actions">
+            <button class="btn" type="button" id="clearNeedsBtn">Clear Section C Entry</button>
+            <button class="btn primary" type="button" id="addNeedsBtn">Add to Summary</button>
+          </div>
+          <div class="summary-card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Region</th>
+                    <th>Province</th>
+                    <th>Municipality</th>
+                    <th>Barangay</th>
+                    <th>Sector</th>
+                    <th>Grade Risk Level</th>
+                    <th>Observation</th>
+                    <th>Priority Needs</th>
+                    <th>Additional Information</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="needsSummaryRows">
+                  <tr><td colspan="10" class="empty-row">No sector needs added yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </form>
+        <div class="section-actions">
+          <button class="btn" type="button" data-section-back>Back to Section B</button>
+          <button class="btn primary" type="button" data-section-next>Proceed to Section D</button>
+        </div>
+        </div>
+
+        <div class="form-section" id="section-d" data-section="section-d">
+        <div class="section-title">
+          <h2>Section D: Local Response Coordination and Humanitarian Actors</h2>
+          <span class="badge">Local response</span>
+        </div>
+        <form id="coordinationForm" novalidate>
+          <div class="field full">
+            <label for="responseLocation">Location</label>
+            <select id="responseLocation">
+              <option value="">Use latest location or choose one</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Local Response Activities</th>
+                  <th>LGU</th>
+                  <th>NGO</th>
+                  <th>Additional Information</th>
+                </tr>
+              </thead>
+              <tbody id="localResponseRows"></tbody>
+            </table>
+          </div>
+          <div class="field full" style="margin-top: 16px;">
+            <label for="otherResponse">Others (Specify)</label>
+            <input id="otherResponse" type="text">
+          </div>
+          <div class="summary-actions">
+            <button class="btn primary" type="button" id="addLocalResponseBtn">Add to Local Response Table</button>
+          </div>
+          <div class="summary-card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Region</th>
+                    <th>Province</th>
+                    <th>Municipality</th>
+                    <th>Barangay</th>
+                    <th>Local Response</th>
+                    <th>Actor</th>
+                    <th>Additional Information</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="localResponseSummaryRows">
+                  <tr><td colspan="8" class="empty-row">No local response activities added yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="field full" style="margin-top: 16px;">
+            <label for="localResponseNarrative">Narratives</label>
+            <textarea id="localResponseNarrative"></textarea>
+          </div>
+        </form>
+        <div class="section-actions">
+          <button class="btn" type="button" data-section-back>Back to Section C</button>
+          <button class="btn primary" type="button" data-section-next>Proceed to Section E</button>
+        </div>
+        </div>
+
+        <div class="form-section" id="section-e" data-section="section-e">
+        <div class="section-title">
+          <h2>Section E: Other Details</h2>
+          <span class="badge">Assessment team</span>
+        </div>
+        <form id="otherDetailsForm" novalidate>
+          <div class="grid">
+            <div class="field">
+              <label for="memberName">Name of Assessment Member</label>
+              <input id="memberName" type="text">
+            </div>
+            <div class="field">
+              <label for="memberRole">Designation/Role</label>
+              <input id="memberRole" type="text">
+            </div>
+            <div class="field">
+              <label for="memberOrg">Organization/Agency</label>
+              <select id="memberOrg">
+                <option value="">Select 1</option>
+                <option value="GNIP">GNIP</option>
+                <option value="Others">Others (Please specify)</option>
+              </select>
+            </div>
+            <div class="field" id="memberOrgOtherWrap" style="display:none;">
+              <label for="memberOrgOther">Other Organization/Agency</label>
+              <input id="memberOrgOther" type="text">
+            </div>
+            <div class="field">
+              <label for="memberEmail">Email Address</label>
+              <input id="memberEmail" type="email">
+            </div>
+            <div class="field">
+              <label for="memberMobile">Mobile No.</label>
+              <input id="memberMobile" type="tel" placeholder="63 __________">
+            </div>
+          </div>
+          <div class="summary-actions">
+            <button class="btn primary" type="button" id="addMemberBtn">+ Add Members</button>
+          </div>
+          <div class="summary-card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Designation/Role</th>
+                    <th>Organization/Agency</th>
+                    <th>Email</th>
+                    <th>Mobile No.</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="memberRows">
+                  <tr><td colspan="6" class="empty-row">No assessment members added yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="field full" style="margin-top: 18px;">
+            <label for="driveLink">Add Google Drive Link</label>
+            <input id="driveLink" type="url" placeholder="https://drive.google.com/...">
+          </div>
+        </form>
+        <div class="section-actions">
+          <button class="btn" type="button" data-section-back>Back to Section D</button>
+          <button class="btn primary" type="button" data-section-next>Proceed to Review</button>
+        </div>
+        </div>
+
+        <div class="form-section" id="section-review" data-section="section-review">
+        <div class="section-title">
+          <h2>Review and Summary</h2>
+          <span class="badge">Final review</span>
+        </div>
+        <div style="padding: 22px;">
+          <div id="reviewSummary"></div>
+        </div>
+        <div class="section-actions">
+          <button class="btn" type="button" data-section-back>Back to Section E</button>
+          <button class="btn primary" type="button" id="refreshReviewBtn">Refresh Summary</button>
+        </div>
+        </div>
+
+        <details class="apps-script" hidden>
+          <summary>Google Apps Script backend sample</summary>
+          <pre><code>const SHEET_NAME = 'RNA Responses';
+
+function doPost(e) {
+  const body = JSON.parse(e.postData.contents || '{}');
+  const headers = body.headers || [];
+  const values = body.values || [];
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
+
+  if (sheet.getLastRow() === 0 && headers.length) {
+    sheet.appendRow(headers);
+  }
+
+  sheet.appendRow(values);
+  return ContentService
+    .createTextOutput(JSON.stringify({ ok: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</code></pre>
+        </details>
+      </section>
+
+    </div>
+  </main>
+
+  <div class="submit-overlay" id="submitOverlay" role="status" aria-live="polite" aria-hidden="true">
+    <div class="submit-card">
+      <div class="submit-wheel" aria-hidden="true"></div>
+      <strong id="submitOverlayTitle">Sending submission</strong>
+      <span id="submitOverlayMessage">Please wait while the form is sent to Google Sheets.</span>
+    </div>
+  </div>
+
+  <div class="status-bar" id="statusBar" aria-live="polite"></div>
+
+  <script>
+    const GOOGLE_SCRIPT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzy9pbP837EBkiJiWb5BWZ0N0IEbFLnLA34qiQ-OEIllaVyRzOmUv4jaTJFaugij4U8fQ/exec";
+    const DRAFT_KEY = "rna-draft-v4";
+    const PSGC_BASE = "https://psgc.cloud/api";
+
+    const HEADERS = [
+      "Timestamp",
+      "Alert Level",
+      "Assessment Date From",
+      "Assessment Date To",
+      "Type of Hazard",
+      "Sub-Type",
+      "Detailed Hazard",
+      "Date of Event",
+      "Name of Emergency",
+      "Description of Emergency",
+      "Locations JSON",
+      "Regions",
+      "Provinces",
+      "Municipalities/Cities",
+      "Barangays",
+      "Latitude Longitude List",
+      "Affected Households Total",
+      "Affected Individuals Total",
+      "Section B Affected Population JSON",
+      "Section C Needs Assessment JSON",
+      "Section D Local Response JSON",
+      "Section D Narratives",
+      "Section E Team Members JSON",
+      "Google Drive Link",
+      "Draft Version"
+    ];
+
+    const hazardSubTypes = {
+      "Natural": [
+        "Geophysical - earthquakes, landslides, tsunamis, volcanic activity",
+        "Hydrological - floods, avalanches",
+        "Meteorological - cyclones, storms, wave surges",
+        "Climatological - drought, extreme temperatures, wildfires"
+      ],
+      "Technological/Man-Made": [
+        "Industrial accidents",
+        "Transport accidents",
+        "Pollution and environmental degradation",
+        "Complex emergencies/conflicts",
+        "Famine and displaced populations (human-induced)"
+      ],
+      "Biological": [
+        "Infectious diseases",
+        "Zoonotic outbreaks",
+        "Plant/animal diseases",
+        "Biological contamination events"
+      ],
+      "Chemical": [
+        "Toxic spills",
+        "Hazardous material releases",
+        "Industrial chemical accidents"
+      ]
+    };
+
+    const detailedHazards = {
+      "Geophysical - earthquakes, landslides, tsunamis, volcanic activity": [
+        "Earthquake",
+        "Landslide",
+        "Tsunami",
+        "Volcanic activity"
+      ],
+      "Hydrological - floods, avalanches": [
+        "Flood",
+        "Flash flood",
+        "Storm surge flooding",
+        "Avalanche"
+      ],
+      "Meteorological - cyclones, storms, wave surges": [
+        "Tropical cyclone",
+        "Severe storm",
+        "Wave surge",
+        "Strong winds"
+      ],
+      "Climatological - drought, extreme temperatures, wildfires": [
+        "Drought",
+        "Extreme heat",
+        "Extreme cold",
+        "Wildfire"
+      ]
+    };
+
+    const ageRows = [
+      { key: "infants", label: "No. of Infants (0-1 years old)" },
+      { key: "toddlers", label: "No. of Toddlers (1-3 years old)" },
+      { key: "children4to6", label: "No. of Children (4-6 years old)" },
+      { key: "children6to12", label: "No. of Children (6-12 years old)" },
+      { key: "adolescents", label: "No. of Adolescents (12-17 years old)" },
+      { key: "adults", label: "No. of Adults (18-59 years old)" },
+      { key: "seniors", label: "No. of Seniors (60 years old and up)" }
+    ];
+
+    const specialRows = [
+      { key: "pregnantWomen", label: "No. of Pregnant Women" },
+      { key: "lactatingWomen", label: "No. of Lactating Women" },
+      { key: "femaleHeadedHouseholds", label: "No. of Female Headed Households" },
+      { key: "childHeadedHouseholds", label: "No. of Child Headed Households" }
+    ];
+
+    const difficultyRows = [
+      { key: "seeing", label: "Seeing" },
+      { key: "hearing", label: "Hearing" },
+      { key: "walking", label: "Walking" },
+      { key: "remembering", label: "Remembering or concentrating" },
+      { key: "selfCare", label: "Self-care" },
+      { key: "communication", label: "Communication" }
+    ];
+
+    const localResponseActivities = [
+      "Distribution of Cash",
+      "Distribution of NFIs",
+      "Construction and Repair of Water Systems",
+      "Construction of sanitation facilities",
+      "Setting up Camp Management",
+      "Preposition of supplies",
+      "Restoration of communication, internet and electricity",
+      "Collection of solid waste",
+      "Conduct of PFA",
+      "Distribution of shelter materials",
+      "Awareness raising activities"
+    ];
+
+    const sectorRiskData = {
+      "Food Security and Livelihood": {
+        "Grade 1 - Extreme Survival Risk": ["No food for 24-48 hours", "Livelihood totally destroyed", "No income, no coping options", "Children or elderly already skipping meals"],
+        "Grade 2 - High Risk": ["Food supply < 3 days", "Severe livelihood disruption", "Markets inaccessible or non-functional"],
+        "Grade 3 - Moderate Risk": ["Food available but limited", "Livelihood partially functioning", "Can cope short-term"],
+        "Grade 4 - Low Risk": ["Stable food access", "Livelihood intact"]
+      },
+      "WASH": {
+        "Grade 1 - Extreme Survival Risk": ["No safe drinking water", "Toilets destroyed or unusable", "Open defecation", "High risk of disease outbreak"],
+        "Grade 2 - High Risk": ["Limited water (< 15L/person/day)", "Damaged toilets", "No hygiene materials"],
+        "Grade 3 - Moderate Risk": ["Water available but unsafe", "Toilets functional but limited"],
+        "Grade 4 - Low Risk": ["Safe water and sanitation available"]
+      },
+      "Health": {
+        "Grade 1 - Extreme Survival Risk": ["Injuries untreated", "Severe illness with no access to care", "Health facility non-functional", "Medicine unavailable"],
+        "Grade 2 - High Risk": ["Limited access to health services", "Minor injuries untreated", "High presence of vulnerable individuals"],
+        "Grade 3 - Moderate Risk": ["Health services functioning but strained"],
+        "Grade 4 - Low Risk": ["Full access to health care"]
+      },
+      "Shelter": {
+        "Grade 1 - Extreme Survival Risk": ["House destroyed", "Sleeping outdoors", "No blankets, mats, tarps"],
+        "Grade 2 - High Risk": ["Severe damage", "Overcrowded evacuation center"],
+        "Grade 3 - Moderate Risk": ["Partial damage", "Temporary shelter available"],
+        "Grade 4 - Low Risk": ["House intact"]
+      },
+      "Protection": {
+        "Grade 1 - Extreme Survival Risk": ["Immediate safety threats", "Unaccompanied children", "GBV risks present", "PWD/elderly alone with no caregiver"],
+        "Grade 2 - High Risk": ["High stress, fear, or insecurity", "Overcrowded shelters"],
+        "Grade 3 - Moderate Risk": ["Some protection concerns"],
+        "Grade 4 - Low Risk": ["No major protection issues"]
+      },
+      "Education": {
+        "Grade 1 - Extreme Survival Risk": ["Children completely out of school", "School destroyed", "No learning materials", "No temporary learning space"],
+        "Grade 2 - High Risk": ["School damaged", "Classes suspended long-term"],
+        "Grade 3 - Moderate Risk": ["Temporary learning space available"],
+        "Grade 4 - Low Risk": ["School functioning"]
+      },
+      "Nutrition": {
+        "Grade 1 - Extreme Survival Risk": ["Severe acute malnutrition observed", "No access to feeding programs"],
+        "Grade 2 - High Risk": ["Moderate malnutrition", "Limited access to nutritious food"],
+        "Grade 3 - Moderate Risk": ["Some nutrition support available"],
+        "Grade 4 - Low Risk": ["No major nutrition concerns"]
+      },
+      "Camp Management": {
+        "Grade 1 - Extreme Survival Risk": ["Overcrowded", "No water, no toilets", "No management structure"],
+        "Grade 2 - High Risk": ["Limited services", "Poor coordination"],
+        "Grade 3 - Moderate Risk": ["Basic services available"],
+        "Grade 4 - Low Risk": ["Well-managed center"]
+      },
+      "Multi-Purpose Cash/Markets": {
+        "Grade 1 - Extreme Survival Risk": ["Markets closed", "No cash, no access to goods"],
+        "Grade 2 - High Risk": ["Markets open but supply disrupted", "Prices extremely high"],
+        "Grade 3 - Moderate Risk": ["Markets functioning with limitations"],
+        "Grade 4 - Low Risk": ["Markets stable"]
+      },
+      "Early Recovery/Community Infrastructure": {
+        "Grade 1 - Extreme Survival Risk": ["Community infrastructure collapsed", "Roads blocked", "No access to services"],
+        "Grade 2 - High Risk": ["Major damage", "Limited mobility"],
+        "Grade 3 - Moderate Risk": ["Partial functionality"],
+        "Grade 4 - Low Risk": ["Infrastructure intact"]
+      },
+      "Supplies and Logistics": {
+        "Grade 1 - Extreme Survival Risk": ["Roads blocked or destroyed", "No access to affected areas", "No fuel, no transport", "Relief goods cannot be delivered", "Warehouses damaged or inaccessible", "High security risks on routes"],
+        "Grade 2 - High Risk": ["Limited access", "Major delays in delivery", "Only small vehicles can pass", "Fuel shortages", "Limited warehouse capacity"],
+        "Grade 3 - Moderate Risk": ["Some constraints but manageable", "Partial access", "Deliveries possible with planning", "Some transport available"],
+        "Grade 4 - Low Risk": ["Full access", "Roads open", "Transport and fuel available", "Warehouses functional", "Relief goods moving normally"]
+      }
+    };
+
+    const fallbackRegions = [
+      { name: "National Capital Region (NCR)", code: "1300000000" },
+      { name: "Cordillera Administrative Region (CAR)", code: "1400000000" },
+      { name: "Region I (Ilocos Region)", code: "0100000000" },
+      { name: "Region II (Cagayan Valley)", code: "0200000000" },
+      { name: "Region III (Central Luzon)", code: "0300000000" },
+      { name: "Region IV-A (CALABARZON)", code: "0400000000" },
+      { name: "MIMAROPA Region", code: "1700000000" },
+      { name: "Region V (Bicol Region)", code: "0500000000" },
+      { name: "Region VI (Western Visayas)", code: "0600000000" },
+      { name: "Region VII (Central Visayas)", code: "0700000000" },
+      { name: "Region VIII (Eastern Visayas)", code: "0800000000" },
+      { name: "Region IX (Zamboanga Peninsula)", code: "0900000000" },
+      { name: "Region X (Northern Mindanao)", code: "1000000000" },
+      { name: "Region XI (Davao Region)", code: "1100000000" },
+      { name: "Region XII (SOCCSKSARGEN)", code: "1200000000" },
+      { name: "Region XIII (Caraga)", code: "1600000000" },
+      { name: "Bangsamoro Autonomous Region In Muslim Mindanao (BARMM)", code: "1900000000" }
+    ];
+
+    const state = {
+      regions: [],
+      provinces: [],
+      cities: [],
+      barangays: [],
+      locations: [],
+      populationDetails: {},
+      needsAssessments: [],
+      localResponses: [],
+      teamMembers: [],
+      activeSection: "section-a",
+      completedSections: new Set()
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function toast(message, type = "") {
+      const el = document.createElement("div");
+      el.className = `toast ${type}`.trim();
+      el.textContent = message;
+      $("statusBar").appendChild(el);
+      window.setTimeout(() => el.remove(), 5200);
+    }
+
+    function setSubmitOverlay(active, title = "Sending submission", message = "Please wait while the form is sent to Google Sheets.", success = false) {
+      const overlay = $("submitOverlay");
+      if (!overlay) return;
+      overlay.classList.toggle("active", active);
+      overlay.classList.toggle("success", success);
+      overlay.setAttribute("aria-hidden", active ? "false" : "true");
+      $("submitOverlayTitle").textContent = title;
+      $("submitOverlayMessage").textContent = message;
+    }
+
+    function updateConnectionStatus() {
+      const status = $("connectionStatus");
+      if (!status) return;
+      const offline = !navigator.onLine;
+      status.classList.toggle("offline", offline);
+      status.textContent = offline ? "Offline: draft mode" : "Online";
+    }
+
+    function applyMobilePanelDefault() {
+      if (!window.matchMedia("(max-width: 720px)").matches) return;
+      $("sidePanel").classList.add("collapsed");
+      document.body.classList.add("panel-collapsed");
+    }
+
+    function toggleSidePanel() {
+      const collapsed = $("sidePanel").classList.toggle("collapsed");
+      document.body.classList.toggle("panel-collapsed", collapsed);
+    }
+
+    async function registerOfflineApp() {
+      updateConnectionStatus();
+      if (!("serviceWorker" in navigator) || location.protocol === "file:") return;
+      try {
+        await navigator.serviceWorker.register("./rna-service-worker.js");
+      } catch (error) {
+        console.warn("Offline cache was not registered.", error);
+      }
+    }
+
+    function setDatalist(id, items) {
+      const list = $(id);
+      list.innerHTML = "";
+      items.forEach((item) => {
+        const option = document.createElement("option");
+        option.value = item.name;
+        option.dataset.code = item.code || "";
+        list.appendChild(option);
+      });
+    }
+
+    function setSelectOptions(id, items, placeholder) {
+      const select = $(id);
+      const current = select.value;
+      select.innerHTML = `<option value="">${escapeHtml(placeholder)}</option>`;
+      items.forEach((item) => {
+        const option = document.createElement("option");
+        option.value = item.name;
+        option.textContent = item.name;
+        option.dataset.code = item.code || "";
+        select.appendChild(option);
+      });
+      if (items.some((item) => item.name === current)) select.value = current;
+    }
+
+    function selectedItem(items, value) {
+      const needle = (value || "").trim().toLowerCase();
+      return items.find((item) => item.name.toLowerCase() === needle) || null;
+    }
+
+    async function fetchJson(url) {
+      const res = await fetch(url, { headers: { "Accept": "application/json" } });
+      const text = await res.text();
+      const contentType = res.headers.get("content-type") || "";
+      if (!res.ok || !contentType.includes("application/json")) throw new Error(`Request failed: ${url}`);
+      return JSON.parse(text);
+    }
+
+    function normalize(items) {
+      return Array.isArray(items)
+        ? items.map((item) => ({ name: String(item.name || item.title || "").trim(), code: String(item.code || item.id || "").trim(), type: item.type || "" })).filter((item) => item.name)
+        : [];
+    }
+
+    async function loadRegions() {
+      $("locationStatus").textContent = "Loading regions...";
+      try {
+        state.regions = normalize(await fetchJson(`${PSGC_BASE}/regions`));
+        if (!state.regions.length) throw new Error("No regions");
+        $("locationStatus").textContent = "Regions loaded from PSGC Cloud.";
+      } catch (error) {
+        state.regions = fallbackRegions;
+        $("locationStatus").textContent = "Using fallback regions. Partial entries remain allowed.";
+        toast("PSGC region service was not available; fallback regions are loaded.", "warn");
+      }
+      setSelectOptions("regionInput", state.regions, "Select region");
+    }
+
+    async function loadProvincesForRegion() {
+      const region = selectedItem(state.regions, $("regionInput").value);
+      state.provinces = [];
+      state.cities = [];
+      state.barangays = [];
+      setSelectOptions("provinceInput", [], "Select province");
+      setSelectOptions("cityInput", [], "Select municipality/city");
+      setSelectOptions("barangayInput", [], "Select barangay");
+      $("provinceInput").value = "";
+      $("cityInput").value = "";
+      $("barangayInput").value = "";
+      if (!region) return;
+
+      if (region.code === "1300000000") {
+        state.provinces = [{ name: "NCR", code: "1300000000" }];
+        setSelectOptions("provinceInput", state.provinces, "Select province");
+        $("provinceInput").value = "NCR";
+        await loadCitiesForSelection();
+        return;
+      }
+
+      $("locationStatus").textContent = "Loading provinces...";
+      try {
+        const allProvinces = normalize(await fetchJson(`${PSGC_BASE}/provinces`));
+        const prefix = region.code.slice(0, 2);
+        state.provinces = allProvinces.filter((item) => item.code.startsWith(prefix));
+        setSelectOptions("provinceInput", state.provinces, "Select province");
+        $("locationStatus").textContent = state.provinces.length ? "Provinces loaded." : "No province list found for the selected region.";
+      } catch (error) {
+        setSelectOptions("provinceInput", [], "Province service unavailable");
+        $("locationStatus").textContent = "Province service unavailable. Please refresh when online.";
+      }
+    }
+
+    async function loadCitiesForSelection() {
+      const region = selectedItem(state.regions, $("regionInput").value);
+      const province = selectedItem(state.provinces, $("provinceInput").value);
+      state.cities = [];
+      state.barangays = [];
+      setSelectOptions("cityInput", [], "Select municipality/city");
+      setSelectOptions("barangayInput", [], "Select barangay");
+      $("cityInput").value = "";
+      $("barangayInput").value = "";
+
+      const endpointCode = province?.code || region?.code;
+      if (!endpointCode) return;
+
+      $("locationStatus").textContent = "Loading municipalities and cities...";
+      try {
+        state.cities = normalize(await fetchJson(`${PSGC_BASE}/${province && province.code !== "1300000000" ? "provinces" : "regions"}/${endpointCode}/cities-municipalities`));
+        const cityOnly = state.cities.filter((item) => item.type !== "SubMun");
+        state.cities = cityOnly.length ? cityOnly : state.cities;
+        setSelectOptions("cityInput", state.cities, "Select municipality/city");
+        $("locationStatus").textContent = "Municipalities and cities loaded.";
+      } catch (error) {
+        setSelectOptions("cityInput", [], "Municipality service unavailable");
+        $("locationStatus").textContent = "Municipality/city service unavailable. Please refresh when online.";
+      }
+    }
+
+    async function loadBarangaysForCity() {
+      const city = selectedItem(state.cities, $("cityInput").value);
+      state.barangays = [];
+      setSelectOptions("barangayInput", [], "Select barangay");
+      $("barangayInput").value = "";
+      if (!city) return;
+
+      $("locationStatus").textContent = "Loading barangays...";
+      const endpoints = [
+        `${PSGC_BASE}/cities-municipalities/${city.code}/barangays`,
+        `${PSGC_BASE}/municipalities/${city.code}/barangays`,
+        `${PSGC_BASE}/cities/${city.code}/barangays`
+      ];
+
+      for (const endpoint of endpoints) {
+        try {
+          const rows = normalize(await fetchJson(endpoint));
+          if (rows.length) {
+            state.barangays = rows;
+            setSelectOptions("barangayInput", rows, "Select barangay");
+            $("locationStatus").textContent = "Barangays loaded.";
+            return;
+          }
+        } catch (error) {}
+      }
+
+      setSelectOptions("barangayInput", [], "Barangay service unavailable");
+      $("locationStatus").textContent = "Barangay service did not return results. Please refresh when online.";
+    }
+
+    function updateHazardSubTypes() {
+      const type = $("hazardType").value;
+      const options = hazardSubTypes[type] || [];
+      $("hazardSubType").innerHTML = options.length ? '<option value="">Choose 1</option>' : '<option value="">Choose hazard type first</option>';
+      options.forEach((label) => {
+        const option = document.createElement("option");
+        option.value = label;
+        option.textContent = label;
+        $("hazardSubType").appendChild(option);
+      });
+      $("hazardSubType").disabled = !options.length;
+      updateDetailedHazards();
+    }
+
+    function updateDetailedHazards() {
+      const isNatural = $("hazardType").value === "Natural";
+      const options = isNatural ? (detailedHazards[$("hazardSubType").value] || []) : [];
+      $("detailedHazard").innerHTML = options.length ? '<option value="">Choose 1</option>' : '<option value="">Only applies to Natural hazards</option>';
+      options.forEach((label) => {
+        const option = document.createElement("option");
+        option.value = label;
+        option.textContent = label;
+        $("detailedHazard").appendChild(option);
+      });
+      $("detailedHazard").disabled = !options.length;
+    }
+
+    function countWords(text) {
+      return (text.trim().match(/\S+/g) || []).length;
+    }
+
+    function updateWordCount() {
+      const words = countWords($("emergencyDescription").value);
+      $("wordCount").textContent = `${words.toLocaleString()} / 2,000 words`;
+      $("descriptionHint").className = words > 2000 ? "error" : "";
+      $("descriptionHint").textContent = words > 2000 ? "Description exceeds the 2,000-word limit." : "Maximum 2,000 words.";
+    }
+
+    function updateMap() {
+      const heatMap = $("heatMap");
+      if (!heatMap) return;
+      const total = state.locations.reduce((sum, loc) => sum + (loc.affectedIndividuals || 0), 0);
+      $("populationTotal").textContent = `${total.toLocaleString()} individuals`;
+      heatMap.innerHTML = "";
+      if (!state.locations.length) {
+        heatMap.innerHTML = '<div class="heat-empty">No affected population data added yet.</div>';
+        return;
+      }
+      const max = Math.max(1, ...state.locations.map((loc) => loc.affectedIndividuals || 0));
+      state.locations.forEach((loc, index) => {
+        const intensity = (loc.affectedIndividuals || 0) / max;
+        const size = 70 + intensity * 130;
+        const x = 18 + ((index * 29) % 68);
+        const y = 22 + ((index * 37) % 58);
+        const point = document.createElement("div");
+        point.className = "heat-point";
+        point.style.setProperty("--size", `${size}px`);
+        point.style.setProperty("--x", `${x}%`);
+        point.style.setProperty("--y", `${y}%`);
+        heatMap.appendChild(point);
+        const label = document.createElement("div");
+        label.className = "heat-label";
+        label.style.setProperty("--size", `${size}px`);
+        label.style.setProperty("--x", `${x}%`);
+        label.style.setProperty("--y", `${y}%`);
+        label.textContent = `${[loc.city, loc.barangay].filter(Boolean).join(" / ") || loc.region || "Location"}: ${(loc.affectedIndividuals || 0).toLocaleString()}`;
+        heatMap.appendChild(label);
+      });
+    }
+
+    function renderLocations() {
+      const tbody = $("locationRows");
+      tbody.innerHTML = "";
+      if (!state.locations.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-row">No locations added yet.</td></tr>';
+        updateMap();
+        renderPopulationSections();
+        renderNeedsLocationOptions();
+        renderResponseLocationOptions();
+        updateProgressMeters();
+        return;
+      }
+
+      state.locations.forEach((loc, index) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(loc.region)}</td>
+          <td>${escapeHtml(loc.province)}</td>
+          <td>${escapeHtml(loc.city)}</td>
+          <td>${escapeHtml(loc.barangay)}</td>
+          <td>${loc.lat && loc.lng ? `${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}` : "Not set"}</td>
+          <td>${(loc.affectedHouseholds || 0).toLocaleString()}</td>
+          <td>${(loc.affectedIndividuals || 0).toLocaleString()}</td>
+          <td><button class="btn" type="button" data-remove-location="${index}">Remove</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+      updateMap();
+      renderPopulationSections();
+      renderNeedsLocationOptions();
+      renderResponseLocationOptions();
+      updateProgressMeters();
+    }
+
+    function ensurePopulationDetail(location) {
+      if (!location.id) location.id = `loc-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      if (!state.populationDetails[location.id]) {
+        state.populationDetails[location.id] = {
+          ageGroups: {},
+          specialCounts: {},
+          difficulties: {}
+        };
+      }
+      return state.populationDetails[location.id];
+    }
+
+    function numericValue(value) {
+      return Math.max(0, Number.parseInt(value || "0", 10) || 0);
+    }
+
+    function populationInput(locationId, group, rowKey, fieldKey, value) {
+      const name = `${group}:${locationId}:${rowKey}:${fieldKey}`;
+      return `<input class="matrix-input" type="number" min="0" step="1" value="${numericValue(value)}" data-pop-input="${escapeHtml(name)}">`;
+    }
+
+    function renderPopulationSections() {
+      const container = $("populationSections");
+      if (!container) return;
+      container.innerHTML = "";
+
+      if (!state.locations.length) {
+        container.innerHTML = '<div class="empty-section">Add a geographic location in Section A to create the affected population table.</div>';
+        return;
+      }
+
+      const validIds = new Set(state.locations.map((loc) => loc.id));
+      Object.keys(state.populationDetails).forEach((id) => {
+        if (!validIds.has(id)) delete state.populationDetails[id];
+      });
+
+      state.locations.forEach((loc) => {
+        const detail = ensurePopulationDetail(loc);
+        const card = document.createElement("section");
+        card.className = "population-card";
+        card.dataset.populationLocation = loc.id;
+
+        const ageRowsHtml = ageRows.map((row) => {
+          const rowData = detail.ageGroups[row.key] || {};
+          const female = numericValue(rowData.female);
+          const male = numericValue(rowData.male);
+          return `
+            <tr>
+              <td>${escapeHtml(row.label)}</td>
+              <td>${populationInput(loc.id, "ageGroups", row.key, "female", female)}</td>
+              <td>${populationInput(loc.id, "ageGroups", row.key, "male", male)}</td>
+              <td class="total-cell" data-row-total="ageGroups:${escapeHtml(loc.id)}:${row.key}">${(female + male).toLocaleString()}</td>
+            </tr>
+          `;
+        }).join("");
+
+        const specialRowsHtml = specialRows.map((row) => {
+          const value = numericValue(detail.specialCounts[row.key]);
+          return `
+            <tr>
+              <td>${escapeHtml(row.label)}</td>
+              <td>${populationInput(loc.id, "specialCounts", row.key, "value", value)}</td>
+            </tr>
+          `;
+        }).join("");
+
+        const difficultyRowsHtml = difficultyRows.map((row) => {
+          const rowData = detail.difficulties[row.key] || {};
+          return `
+            <tr>
+              <td>${escapeHtml(row.label)}</td>
+              <td>${populationInput(loc.id, "difficulties", row.key, "girls", rowData.girls)}</td>
+              <td>${populationInput(loc.id, "difficulties", row.key, "boys", rowData.boys)}</td>
+              <td>${populationInput(loc.id, "difficulties", row.key, "femaleAdults", rowData.femaleAdults)}</td>
+              <td>${populationInput(loc.id, "difficulties", row.key, "maleAdults", rowData.maleAdults)}</td>
+            </tr>
+          `;
+        }).join("");
+
+        card.innerHTML = `
+          <header>
+            <strong>${escapeHtml(loc.city || loc.barangay || loc.region || "Affected location")}</strong>
+            <div class="location-strip">
+              <span><span class="mini-label">Region</span>${escapeHtml(loc.region || "Not supplied")}</span>
+              <span><span class="mini-label">Province</span>${escapeHtml(loc.province || "Not supplied")}</span>
+              <span><span class="mini-label">Municipality/City</span>${escapeHtml(loc.city || "Not supplied")}</span>
+              <span><span class="mini-label">Barangay</span>${escapeHtml(loc.barangay || "Not supplied")}</span>
+            </div>
+          </header>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Age Group</th>
+                  <th>Female</th>
+                  <th>Male</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody>${ageRowsHtml}</tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Household / Protection Indicator</th>
+                  <th>Count</th>
+                </tr>
+              </thead>
+              <tbody>${specialRowsHtml}</tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>People experiencing difficulties in...</th>
+                  <th>Girls (0-17 years old)</th>
+                  <th>Boys (0-17 years old)</th>
+                  <th>Female (18 years old and up)</th>
+                  <th>Male (18 years old and up)</th>
+                </tr>
+              </thead>
+              <tbody>${difficultyRowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function handlePopulationInput(event) {
+      const token = event.target.dataset.popInput;
+      if (!token) return;
+      const [group, locationId, rowKey, fieldKey] = token.split(":");
+      const detail = state.populationDetails[locationId];
+      if (!detail) return;
+      if (group === "ageGroups") {
+        detail.ageGroups[rowKey] = detail.ageGroups[rowKey] || {};
+        detail.ageGroups[rowKey][fieldKey] = numericValue(event.target.value);
+        const female = numericValue(detail.ageGroups[rowKey].female);
+        const male = numericValue(detail.ageGroups[rowKey].male);
+        const totalKey = `ageGroups:${locationId}:${rowKey}`;
+        const totalCell = Array.from(document.querySelectorAll("[data-row-total]")).find((cell) => cell.dataset.rowTotal === totalKey);
+        if (totalCell) totalCell.textContent = (female + male).toLocaleString();
+      }
+      if (group === "specialCounts") {
+        detail.specialCounts[rowKey] = numericValue(event.target.value);
+      }
+      if (group === "difficulties") {
+        detail.difficulties[rowKey] = detail.difficulties[rowKey] || {};
+        detail.difficulties[rowKey][fieldKey] = numericValue(event.target.value);
+      }
+      updateProgressMeters();
+    }
+
+    function locationLabel(loc) {
+      return [loc.region, loc.province, loc.city, loc.barangay].filter(Boolean).join(" / ") || "Unspecified location";
+    }
+
+    function selectedNeedsLocation() {
+      const selectedId = $("needsLocation").value;
+      return state.locations.find((loc) => loc.id === selectedId) || state.locations[state.locations.length - 1] || {};
+    }
+
+    function renderNeedsLocationOptions() {
+      const select = $("needsLocation");
+      if (!select) return;
+      const current = select.value;
+      select.innerHTML = '<option value="">Use latest location or choose one</option>';
+      state.locations.forEach((loc) => {
+        const option = document.createElement("option");
+        option.value = loc.id;
+        option.textContent = locationLabel(loc);
+        select.appendChild(option);
+      });
+      if (state.locations.some((loc) => loc.id === current)) select.value = current;
+      else if (state.locations.length) {
+        select.value = state.locations[state.locations.length - 1].id;
+        if (!select.value) select.selectedIndex = select.options.length - 1;
+      }
+    }
+
+    function updateNeedsObservations() {
+      const sector = $("needsSector").value;
+      const grade = $("needsGrade").value;
+      const options = sectorRiskData[sector]?.[grade] || [];
+      $("needsObservation").innerHTML = options.length ? '<option value="">Select observation</option>' : '<option value="">Select sector and grade level first</option>';
+      options.forEach((label) => {
+        const option = document.createElement("option");
+        option.value = label;
+        option.textContent = label;
+        $("needsObservation").appendChild(option);
+      });
+      $("needsObservation").disabled = !options.length;
+    }
+
+    function clearNeedsEntry() {
+      ["needsSector", "needsGrade", "needsObservation", "needsAdditionalInfo", "priorityNeed1", "priorityNeed2", "priorityNeed3"].forEach((id) => {
+        $(id).value = "";
+      });
+      updateNeedsObservations();
+    }
+
+    function addNeedsAssessment() {
+      const loc = selectedNeedsLocation();
+      const sector = $("needsSector").value;
+      const grade = $("needsGrade").value;
+      const observation = $("needsObservation").value;
+      const priorityNeeds = ["priorityNeed1", "priorityNeed2", "priorityNeed3"].map((id) => $(id).value.trim()).filter(Boolean);
+      if (!sector && !grade && !observation && !priorityNeeds.length && !$("needsAdditionalInfo").value.trim()) {
+        toast("Enter at least one Section C detail before adding to the summary.", "warn");
+        return;
+      }
+
+      state.needsAssessments.push({
+        id: `needs-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        locationId: loc.id || "",
+        region: loc.region || "",
+        province: loc.province || "",
+        municipality: loc.city || "",
+        barangay: loc.barangay || "",
+        sector,
+        gradeRiskLevel: grade,
+        observation,
+        priorityNeeds,
+        additionalInformation: $("needsAdditionalInfo").value.trim()
+      });
+      renderNeedsSummary();
+      clearNeedsEntry();
+      toast("Section C assessment added to the summary.", "ok");
+    }
+
+    function renderNeedsSummary() {
+      const tbody = $("needsSummaryRows");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+      if (!state.needsAssessments.length) {
+        tbody.innerHTML = '<tr><td colspan="10" class="empty-row">No sector needs added yet.</td></tr>';
+        updateProgressMeters();
+        return;
+      }
+      state.needsAssessments.forEach((item, index) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(item.region)}</td>
+          <td>${escapeHtml(item.province)}</td>
+          <td>${escapeHtml(item.municipality)}</td>
+          <td>${escapeHtml(item.barangay || "")}</td>
+          <td>${escapeHtml(item.sector)}</td>
+          <td>${escapeHtml(item.gradeRiskLevel)}</td>
+          <td>${escapeHtml(item.observation)}</td>
+          <td>${escapeHtml((item.priorityNeeds || []).join("; "))}</td>
+          <td>${escapeHtml(item.additionalInformation)}</td>
+          <td><button class="btn" type="button" data-remove-needs="${index}">Remove</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+      updateProgressMeters();
+    }
+
+    function renderResponseLocationOptions() {
+      const select = $("responseLocation");
+      if (!select) return;
+      const current = select.value;
+      select.innerHTML = '<option value="">Use latest location or choose one</option>';
+      state.locations.forEach((loc) => {
+        const option = document.createElement("option");
+        option.value = loc.id;
+        option.textContent = locationLabel(loc);
+        select.appendChild(option);
+      });
+      if (state.locations.some((loc) => loc.id === current)) {
+        select.value = current;
+      } else if (state.locations.length) {
+        select.value = state.locations[state.locations.length - 1].id;
+        if (!select.value) select.selectedIndex = select.options.length - 1;
+      }
+    }
+
+    function renderLocalResponseRows() {
+      const tbody = $("localResponseRows");
+      if (!tbody) return;
+      tbody.innerHTML = localResponseActivities.map((activity, index) => `
+        <tr>
+          <td>${escapeHtml(activity)}</td>
+          <td><label class="check-cell"><input type="checkbox" data-response-check="${index}:LGU"> LGU</label></td>
+          <td><label class="check-cell"><input type="checkbox" data-response-check="${index}:NGO"> NGO</label></td>
+          <td><input type="text" data-response-info="${index}" placeholder="Additional information"></td>
+        </tr>
+      `).join("");
+    }
+
+    function selectedResponseLocation() {
+      const selectedId = $("responseLocation").value;
+      return state.locations.find((loc) => loc.id === selectedId) || state.locations[state.locations.length - 1] || {};
+    }
+
+    function addLocalResponses() {
+      const loc = selectedResponseLocation();
+      const rows = [];
+      localResponseActivities.forEach((activity, index) => {
+        const info = document.querySelector(`[data-response-info="${index}"]`)?.value.trim() || "";
+        ["LGU", "NGO"].forEach((actor) => {
+          const checked = document.querySelector(`[data-response-check="${index}:${actor}"]`)?.checked;
+          if (checked) {
+            rows.push({
+              id: `response-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+              locationId: loc.id || "",
+              region: loc.region || "",
+              province: loc.province || "",
+              municipality: loc.city || "",
+              barangay: loc.barangay || "",
+              localResponse: activity,
+              actor,
+              additionalInformation: info
+            });
+          }
+        });
+      });
+      const other = $("otherResponse").value.trim();
+      if (other) {
+        rows.push({
+          id: `response-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+          locationId: loc.id || "",
+          region: loc.region || "",
+          province: loc.province || "",
+          municipality: loc.city || "",
+          barangay: loc.barangay || "",
+          localResponse: other,
+          actor: "Other",
+          additionalInformation: ""
+        });
+      }
+      if (!rows.length) {
+        toast("Select at least one LGU/NGO activity or specify Other before adding.", "warn");
+        return;
+      }
+      state.localResponses.push(...rows);
+      document.querySelectorAll("[data-response-check]").forEach((input) => input.checked = false);
+      document.querySelectorAll("[data-response-info]").forEach((input) => input.value = "");
+      $("otherResponse").value = "";
+      renderLocalResponseSummary();
+      toast("Local response activity added.", "ok");
+    }
+
+    function renderLocalResponseSummary() {
+      const tbody = $("localResponseSummaryRows");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+      if (!state.localResponses.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-row">No local response activities added yet.</td></tr>';
+        updateProgressMeters();
+        return;
+      }
+      state.localResponses.forEach((item, index) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(item.region)}</td>
+          <td>${escapeHtml(item.province)}</td>
+          <td>${escapeHtml(item.municipality)}</td>
+          <td>${escapeHtml(item.barangay || "")}</td>
+          <td>${escapeHtml(item.localResponse)}</td>
+          <td>${escapeHtml(item.actor)}</td>
+          <td>${escapeHtml(item.additionalInformation)}</td>
+          <td><button class="btn" type="button" data-remove-response="${index}">Remove</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+      updateProgressMeters();
+    }
+
+    function addMember() {
+      const org = $("memberOrg").value === "Others" ? $("memberOrgOther").value.trim() : $("memberOrg").value;
+      const member = {
+        id: `member-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        name: $("memberName").value.trim(),
+        role: $("memberRole").value.trim(),
+        organization: org,
+        email: $("memberEmail").value.trim(),
+        mobile: $("memberMobile").value.trim()
+      };
+      if (!member.name && !member.role && !member.organization && !member.email && !member.mobile) {
+        toast("Enter at least one team member detail before adding.", "warn");
+        return;
+      }
+      state.teamMembers.push(member);
+      ["memberName", "memberRole", "memberOrgOther", "memberEmail", "memberMobile"].forEach((id) => $(id).value = "");
+      $("memberOrg").value = "";
+      $("memberOrgOtherWrap").style.display = "none";
+      renderMembers();
+      toast("Assessment member added.", "ok");
+    }
+
+    function renderMembers() {
+      const tbody = $("memberRows");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+      if (!state.teamMembers.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-row">No assessment members added yet.</td></tr>';
+        updateProgressMeters();
+        return;
+      }
+      state.teamMembers.forEach((item, index) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(item.name)}</td>
+          <td>${escapeHtml(item.role)}</td>
+          <td>${escapeHtml(item.organization)}</td>
+          <td>${escapeHtml(item.email)}</td>
+          <td>${escapeHtml(item.mobile)}</td>
+          <td><button class="btn" type="button" data-remove-member="${index}">Remove</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+      updateProgressMeters();
+    }
+
+    function tableHtml(headers, rows, emptyText) {
+      if (!rows.length) return `<p class="empty-section">${escapeHtml(emptyText)}</p>`;
+      return `<div class="table-wrap"><table><thead><tr>${headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    }
+
+    function renderReview() {
+      const box = $("reviewSummary");
+      if (!box) return;
+      const locationRows = state.locations.map((loc) => [loc.region, loc.province, loc.city, loc.barangay, (loc.affectedHouseholds || 0).toLocaleString(), (loc.affectedIndividuals || 0).toLocaleString()]);
+      const sectionBRows = [];
+      state.locations.forEach((loc) => {
+        const detail = state.populationDetails[loc.id] || {};
+        ageRows.forEach((row) => {
+          const values = detail.ageGroups?.[row.key] || {};
+          const female = numericValue(values.female);
+          const male = numericValue(values.male);
+          if (female || male) sectionBRows.push([loc.region, loc.province, loc.city, loc.barangay, row.label, female, male, female + male]);
+        });
+      });
+      const needsRows = state.needsAssessments.map((item) => [item.region, item.province, item.municipality, item.barangay || "", item.sector, item.gradeRiskLevel, item.observation, (item.priorityNeeds || []).join("; "), item.additionalInformation]);
+      const responseRows = state.localResponses.map((item) => [item.region, item.province, item.municipality, item.barangay || "", item.localResponse, item.actor, item.additionalInformation]);
+      const memberRows = state.teamMembers.map((item) => [item.name, item.role, item.organization, item.email, item.mobile]);
+      box.innerHTML = `
+        <div class="subsection"><h3>Section A</h3>
+          <ul class="review-list">
+            <li><strong>Alert Level</strong><span>${escapeHtml($("alertLevel").value)}</span></li>
+            <li><strong>Type of Hazard</strong><span>${escapeHtml($("hazardType").value)}</span></li>
+            <li><strong>Sub Type</strong><span>${escapeHtml($("hazardSubType").value)}</span></li>
+            <li><strong>Detailed Hazard</strong><span>${escapeHtml($("detailedHazard").value)}</span></li>
+            <li><strong>Name of Emergency</strong><span>${escapeHtml($("emergencyName").value)}</span></li>
+            <li><strong>Date of Event</strong><span>${escapeHtml($("eventDate").value)}</span></li>
+            <li><strong>Description of Emergency</strong><span>${escapeHtml($("emergencyDescription").value)}</span></li>
+          </ul>
+          <h3>Table of Affected Population</h3>
+          ${tableHtml(["Region", "Province", "Municipality/City", "Barangay", "No. of HH Affected", "No. of Individuals"], locationRows, "No affected population rows added.")}
+        </div>
+        <div class="subsection"><h3>Section B</h3>${tableHtml(["Region", "Province", "Municipality/City", "Barangay", "Age Group", "Female", "Male", "Total"], sectionBRows, "No Section B population rows entered.")}</div>
+        <div class="subsection"><h3>Section C - Need Assessment</h3>${tableHtml(["Region", "Province", "Municipality", "Barangay", "Sector", "Grade Risk Level", "Observation", "Priority Needs", "Additional Information"], needsRows, "No needs assessment rows added.")}</div>
+        <div class="subsection"><h3>Section D</h3>${tableHtml(["Region", "Province", "Municipality", "Barangay", "Local Response", "Actor", "Additional Information"], responseRows, "No local response rows added.")}<h3>Narratives</h3><p>${escapeHtml($("localResponseNarrative").value)}</p></div>
+        <div class="subsection"><h3>Section E</h3><h3>Team Members</h3>${tableHtml(["Name", "Designation/Role", "Organization/Agency", "Email", "Mobile No."], memberRows, "No team members added.")}<h3>Google Drive Link</h3><p>${escapeHtml($("driveLink").value)}</p></div>
+      `;
+    }
+
+    function addLocation() {
+      const region = $("regionInput").value.trim();
+      let province = $("provinceInput").value.trim();
+      const city = $("cityInput").value.trim();
+      const barangay = $("barangayInput").value.trim();
+      if (!region && !province && !city && !barangay) {
+        toast("Add at least one geographic location detail before adding a row.", "error");
+        return;
+      }
+      const selectedRegion = selectedItem(state.regions, region);
+      if (!province && selectedRegion?.code === "1300000000") province = "NCR";
+      const lat = Number.parseFloat($("latInput").value);
+      const lng = Number.parseFloat($("lngInput").value);
+      const id = `loc-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      state.locations.push({
+        id,
+        region,
+        province,
+        city,
+        barangay,
+        lat: Number.isFinite(lat) ? lat : null,
+        lng: Number.isFinite(lng) ? lng : null,
+        affectedHouseholds: Math.max(0, Number.parseInt($("affectedHouseholds").value || "0", 10) || 0),
+        affectedIndividuals: Math.max(0, Number.parseInt($("affectedIndividuals").value || "0", 10) || 0)
+      });
+      ["barangayInput", "latInput", "lngInput", "affectedHouseholds", "affectedIndividuals"].forEach((fieldId) => $(fieldId).value = "");
+      renderLocations();
+      toast("Location added.", "ok");
+    }
+
+    async function findCoordinates() {
+      const query = [$("barangayInput").value, $("cityInput").value, $("provinceInput").value, $("regionInput").value, "Philippines"].filter(Boolean).join(", ");
+      if (!query.trim()) {
+        toast("Enter a location before finding coordinates.", "error");
+        return;
+      }
+      $("locationStatus").textContent = "Finding coordinates...";
+      try {
+        const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`;
+        const result = await fetchJson(url);
+        if (!result.length) throw new Error("No coordinates");
+        $("latInput").value = Number(result[0].lat).toFixed(6);
+        $("lngInput").value = Number(result[0].lon).toFixed(6);
+        $("locationStatus").textContent = "Coordinates found.";
+      } catch (error) {
+        $("locationStatus").textContent = "Coordinates were not found. Manual lat/long can still be entered.";
+        toast("No coordinates found for that location.", "warn");
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
+
+    function collectFormData() {
+      const householdTotal = state.locations.reduce((sum, loc) => sum + (loc.affectedHouseholds || 0), 0);
+      const individualTotal = state.locations.reduce((sum, loc) => sum + (loc.affectedIndividuals || 0), 0);
+      const unique = (key) => [...new Set(state.locations.map((loc) => loc[key]).filter(Boolean))].join("; ");
+      return {
+        timestamp: new Date().toISOString(),
+        alertLevel: $("alertLevel").value,
+        assessmentFrom: $("assessmentFrom").value,
+        assessmentTo: $("assessmentTo").value,
+        hazardType: $("hazardType").value,
+        hazardSubType: $("hazardSubType").value,
+        detailedHazard: $("detailedHazard").value,
+        eventDate: $("eventDate").value,
+        emergencyName: $("emergencyName").value.trim(),
+        emergencyDescription: $("emergencyDescription").value.trim(),
+        locationsJson: JSON.stringify(state.locations),
+        regions: unique("region"),
+        provinces: unique("province"),
+        cities: unique("city"),
+        barangays: unique("barangay"),
+        latLongList: state.locations.map((loc) => loc.lat && loc.lng ? `${loc.lat},${loc.lng}` : "").filter(Boolean).join("; "),
+        affectedHouseholdsTotal: householdTotal,
+        affectedIndividualsTotal: individualTotal,
+        sectionBJson: JSON.stringify(state.populationDetails),
+        sectionCJson: JSON.stringify(state.needsAssessments),
+        sectionDJson: JSON.stringify(state.localResponses),
+        sectionDNarratives: $("localResponseNarrative")?.value.trim() || "",
+        sectionEJson: JSON.stringify(state.teamMembers),
+        googleDriveLink: $("driveLink")?.value.trim() || "",
+        draftVersion: "rna-v4"
+      };
+    }
+
+    function valuesFromData(data) {
+      return [
+        data.timestamp,
+        data.alertLevel,
+        data.assessmentFrom,
+        data.assessmentTo,
+        data.hazardType,
+        data.hazardSubType,
+        data.detailedHazard,
+        data.eventDate,
+        data.emergencyName,
+        data.emergencyDescription,
+        data.locationsJson,
+        data.regions,
+        data.provinces,
+        data.cities,
+        data.barangays,
+        data.latLongList,
+        data.affectedHouseholdsTotal,
+        data.affectedIndividualsTotal,
+        data.sectionBJson,
+        data.sectionCJson,
+        data.sectionDJson,
+        data.sectionDNarratives,
+        data.sectionEJson,
+        data.googleDriveLink,
+        data.draftVersion
+      ];
+    }
+
+    function validateForm() {
+      updateWordCount();
+      if ($("assessmentFrom").value && $("assessmentTo").value && $("assessmentFrom").value > $("assessmentTo").value) {
+        toast("Assessment start date cannot be after the end date.", "error");
+        $("assessmentFrom").focus();
+        return false;
+      }
+      if (countWords($("emergencyDescription").value) > 2000) {
+        toast("Description must be 2,000 words or fewer.", "error");
+        $("emergencyDescription").focus();
+        return false;
+      }
+      return true;
+    }
+
+    function saveDraft() {
+      const data = collectFormData();
+      const draft = {
+        fields: data,
+        locations: state.locations,
+        populationDetails: state.populationDetails,
+        needsAssessments: state.needsAssessments,
+        localResponses: state.localResponses,
+        teamMembers: state.teamMembers,
+        localResponseNarrative: $("localResponseNarrative")?.value || "",
+        driveLink: $("driveLink")?.value || "",
+        savedAt: new Date().toISOString()
+      };
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      toast("Draft saved on this device.", "ok");
+    }
+
+    function restoreDraft() {
+      try {
+        const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+        if (!draft?.fields) return;
+        const fields = draft.fields;
+        $("alertLevel").value = fields.alertLevel || "";
+        $("assessmentFrom").value = fields.assessmentFrom || "";
+        $("assessmentTo").value = fields.assessmentTo || "";
+        $("hazardType").value = fields.hazardType || "";
+        updateHazardSubTypes();
+        $("hazardSubType").value = fields.hazardSubType || "";
+        updateDetailedHazards();
+        $("detailedHazard").value = fields.detailedHazard || "";
+        $("eventDate").value = fields.eventDate || "";
+        $("emergencyName").value = fields.emergencyName || "";
+        $("emergencyDescription").value = fields.emergencyDescription || "";
+        state.locations = Array.isArray(draft.locations) ? draft.locations.map((loc) => ({
+          ...loc,
+          id: loc.id || `loc-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+          affectedHouseholds: numericValue(loc.affectedHouseholds),
+          affectedIndividuals: numericValue(loc.affectedIndividuals)
+        })) : [];
+        state.populationDetails = draft.populationDetails && typeof draft.populationDetails === "object" ? draft.populationDetails : {};
+        state.needsAssessments = Array.isArray(draft.needsAssessments) ? draft.needsAssessments : [];
+        state.localResponses = Array.isArray(draft.localResponses) ? draft.localResponses : [];
+        state.teamMembers = Array.isArray(draft.teamMembers) ? draft.teamMembers : [];
+        $("localResponseNarrative").value = draft.localResponseNarrative || "";
+        $("driveLink").value = draft.driveLink || "";
+        updateWordCount();
+        renderLocations();
+        renderNeedsSummary();
+        renderLocalResponseSummary();
+        renderMembers();
+        renderReview();
+        toast("Draft restored from this device.", "ok");
+      } catch (error) {
+        toast("Saved draft could not be restored.", "warn");
+      }
+    }
+
+    function downloadWord() {
+      renderReview();
+      const wordTable = (headers, rows, empty = "No data added.") => {
+        const body = rows.length
+          ? rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`).join("")
+          : `<tr><td colspan="${headers.length}">${escapeHtml(empty)}</td></tr>`;
+        return `<table><thead><tr>${headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>`;
+      };
+      const locationRows = state.locations.map((loc) => [loc.region, loc.province, loc.city, loc.barangay, loc.affectedHouseholds || 0, loc.affectedIndividuals || 0]);
+      const sectionBRows = [];
+      state.locations.forEach((loc) => {
+        const detail = state.populationDetails[loc.id] || {};
+        ageRows.forEach((row) => {
+          const values = detail.ageGroups?.[row.key] || {};
+          const female = numericValue(values.female);
+          const male = numericValue(values.male);
+          if (female || male) sectionBRows.push([loc.region, loc.province, loc.city, loc.barangay, row.label, female, male, female + male]);
+        });
+      });
+      const needsRows = state.needsAssessments.map((item) => [item.region, item.province, item.municipality, item.barangay || "", item.sector, item.gradeRiskLevel, item.observation, (item.priorityNeeds || []).join("; "), item.additionalInformation]);
+      const responseRows = state.localResponses.map((item) => [item.region, item.province, item.municipality, item.barangay || "", item.localResponse, item.actor, item.additionalInformation]);
+      const memberRows = state.teamMembers.map((item) => [item.name, item.role, item.organization, item.email, item.mobile]);
+      const html = `<!doctype html><html><head><meta charset="utf-8"><title>Rapid Needs Assessment Form</title>
+        <style>
+          @page { margin: .55in; }
+          body{font-family:Arial,sans-serif;color:#222;font-size:10pt}
+          h1{color:#667d2d;font-size:18pt;margin:0 0 12px}
+          h2{color:#667d2d;font-size:13pt;margin:18px 0 8px}
+          h3{font-size:11pt;margin:12px 0 6px}
+          p{margin:5px 0}
+          table{border-collapse:collapse;width:100%;table-layout:fixed;margin:8px 0 12px}
+          th,td{border:1px solid #999;padding:5px;text-align:left;vertical-align:top;word-wrap:break-word;font-size:8.5pt}
+          th{background:#eef4e8}
+          .kv td:first-child{width:26%;font-weight:bold;color:#667d2d}
+        </style>
+        </head><body>
+        <h1>Rapid Needs Assessment Form</h1>
+        <h2>Section A</h2>
+        <table class="kv"><tbody>
+          <tr><td>Alert Level</td><td>${escapeHtml($("alertLevel").value)}</td></tr>
+          <tr><td>Type of Hazard</td><td>${escapeHtml($("hazardType").value)}</td></tr>
+          <tr><td>Sub Type</td><td>${escapeHtml($("hazardSubType").value)}</td></tr>
+          <tr><td>Detailed Hazard</td><td>${escapeHtml($("detailedHazard").value)}</td></tr>
+          <tr><td>Name of Emergency</td><td>${escapeHtml($("emergencyName").value)}</td></tr>
+          <tr><td>Date of Event</td><td>${escapeHtml($("eventDate").value)}</td></tr>
+          <tr><td>Description of Emergency</td><td>${escapeHtml($("emergencyDescription").value)}</td></tr>
+        </tbody></table>
+        <h3>Table of Affected Population</h3>
+        ${wordTable(["Region", "Province", "Municipality/City", "Barangay", "No. of HH Affected", "No. of Individuals"], locationRows)}
+        <h2>Section B</h2>
+        ${wordTable(["Region", "Province", "Municipality/City", "Barangay", "Age Group", "Female", "Male", "Total"], sectionBRows)}
+        <h2>Section C - Need Assessment</h2>
+        ${wordTable(["Region", "Province", "Municipality", "Barangay", "Sector", "Grade Risk Level", "Observation", "Priority Needs", "Additional Information"], needsRows)}
+        <h3>Sector / Observation Narratives</h3>
+        <p>${escapeHtml(needsRows.map((row) => `${row[4]}: ${row[6]}`).join("; "))}</p>
+        <h2>Section D</h2>
+        ${wordTable(["Region", "Province", "Municipality", "Barangay", "Local Response", "Actor", "Additional Information"], responseRows)}
+        <h3>Narratives</h3><p>${escapeHtml($("localResponseNarrative").value)}</p>
+        <h2>Section E</h2>
+        <h3>Team Members</h3>
+        ${wordTable(["Name", "Designation/Role", "Organization/Agency", "Email", "Mobile No."], memberRows)}
+        <h3>Google Drive Link</h3><p>${escapeHtml($("driveLink").value)}</p>
+        </body></html>`;
+      const blob = new Blob(["\ufeff", html], { type: "application/msword" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `rapid-needs-assessment-${new Date().toISOString().slice(0, 10)}.doc`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    async function submitForm() {
+      if (!validateForm()) return;
+      if (GOOGLE_SCRIPT_WEB_APP_URL.includes("PASTE_")) {
+        toast("Add your deployed Google Apps Script /exec URL in the HTML before submitting to Sheets.", "warn");
+        return;
+      }
+      if (!navigator.onLine) {
+        saveDraft();
+        toast("You are offline. The form is saved as a draft and can be submitted when online.", "warn");
+        return;
+      }
+
+      const data = collectFormData();
+      const payload = { headers: HEADERS, values: valuesFromData(data), raw: data };
+      try {
+        $("submitBtn").disabled = true;
+        setSubmitOverlay(true);
+        await fetch(GOOGLE_SCRIPT_WEB_APP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        localStorage.removeItem(DRAFT_KEY);
+        setSubmitOverlay(true, "Successful submission", "The response was sent. Returning to Section A.", true);
+        toast("Submission sent to Google Sheets.", "ok");
+        window.setTimeout(() => {
+          setSubmitOverlay(false);
+          setActiveSection("section-a");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          $("submitBtn").disabled = false;
+        }, 1400);
+      } catch (error) {
+        setSubmitOverlay(false);
+        $("submitBtn").disabled = false;
+        toast("Submission failed. Check the Google Apps Script deployment URL.", "error");
+      }
+    }
+
+    async function refreshData() {
+      await loadRegions();
+      renderLocations();
+      toast("Reference data refreshed.", "ok");
+    }
+
+    const sections = ["section-a", "section-b", "section-c", "section-d", "section-e", "section-review"];
+    const sectionTitles = {
+      "section-a": "Section A: Emergency Details",
+      "section-b": "Section B: Affected Population",
+      "section-c": "Section C: Needs Assessment",
+      "section-d": "Section D: Local Response Coordination",
+      "section-e": "Section E: Other Details",
+      "section-review": "Review and Summary"
+    };
+
+    function setActiveSection(sectionId) {
+      if (!sections.includes(sectionId)) return;
+      state.activeSection = sectionId;
+      document.querySelectorAll(".form-section").forEach((section) => {
+        section.classList.toggle("active", section.id === sectionId);
+      });
+      document.querySelectorAll("[data-section-link]").forEach((link) => {
+        link.classList.toggle("active", link.dataset.sectionLink === sectionId);
+      });
+      const title = sectionTitles[sectionId] || "Rapid Needs Assessment Form";
+      const subtitle = document.querySelector(".title-block p");
+      if (subtitle) subtitle.textContent = title;
+      if (sectionId === "section-review") renderReview();
+      updateProgressMeters();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goRelativeSection(direction) {
+      const currentIndex = sections.indexOf(state.activeSection);
+      if (currentIndex < 0) return;
+      state.completedSections.add(state.activeSection);
+      const nextIndex = Math.min(sections.length - 1, Math.max(0, currentIndex + direction));
+      if (nextIndex === currentIndex && direction > 0) {
+        toast("All sections are available for review.", "ok");
+      }
+      setActiveSection(sections[nextIndex]);
+    }
+
+    function sectionProgress(sectionId) {
+      if (sectionId === "section-a") {
+        const fields = ["alertLevel", "assessmentFrom", "assessmentTo", "hazardType", "hazardSubType", "eventDate", "emergencyName", "emergencyDescription", "regionInput", "provinceInput", "cityInput", "barangayInput", "affectedHouseholds", "affectedIndividuals"];
+        const filled = fields.filter((id) => $(id)?.value?.trim()).length;
+        return Math.min(100, Math.round(((filled + Math.min(state.locations.length, 1)) / (fields.length + 1)) * 100));
+      }
+      if (sectionId === "section-b") {
+        const inputs = Array.from(document.querySelectorAll("#populationSections [data-pop-input]"));
+        if (!state.locations.length) return 0;
+        if (!inputs.length) return 25;
+        const filled = inputs.filter((input) => Number(input.value || 0) > 0).length;
+        return Math.min(100, Math.round((filled / inputs.length) * 100));
+      }
+      if (sectionId === "section-c") {
+        const fields = ["needsSector", "needsGrade", "needsObservation", "needsAdditionalInfo", "priorityNeed1", "priorityNeed2", "priorityNeed3"];
+        const filled = fields.filter((id) => $(id)?.value?.trim()).length;
+        return Math.min(100, Math.round(((filled + Math.min(state.needsAssessments.length, 1)) / (fields.length + 1)) * 100));
+      }
+      if (sectionId === "section-d") {
+        const checked = document.querySelectorAll("[data-response-check]:checked").length;
+        const info = Array.from(document.querySelectorAll("[data-response-info]")).filter((input) => input.value.trim()).length;
+        const narrative = $("localResponseNarrative")?.value.trim() ? 1 : 0;
+        return Math.min(100, Math.round(((Math.min(state.localResponses.length, 1) + Math.min(checked + info + narrative, 3)) / 4) * 100));
+      }
+      if (sectionId === "section-e") {
+        const memberFields = ["memberName", "memberRole", "memberOrg", "memberEmail", "memberMobile", "driveLink"];
+        const filled = memberFields.filter((id) => $(id)?.value?.trim()).length;
+        return Math.min(100, Math.round(((filled + Math.min(state.teamMembers.length, 1)) / (memberFields.length + 1)) * 100));
+      }
+      if (sectionId === "section-review") {
+        return state.locations.length || state.needsAssessments.length || state.localResponses.length || state.teamMembers.length ? 100 : 0;
+      }
+      return 0;
+    }
+
+    function updateProgressMeters() {
+      const activeIndex = sections.indexOf(state.activeSection);
+      const visited = new Set([...state.completedSections, state.activeSection]);
+      const generalPercent = Math.round((visited.size / sections.length) * 100);
+      const sectionPercent = sectionProgress(state.activeSection);
+      $("generalProgressFill").style.width = `${generalPercent}%`;
+      $("generalProgressText").textContent = `${generalPercent}%`;
+      $("sectionProgressFill").style.width = `${sectionPercent}%`;
+      $("sectionProgressText").textContent = activeIndex >= 0 ? `${sectionPercent}%` : "0%";
+    }
+
+    function wireEvents() {
+      $("togglePanel").addEventListener("click", toggleSidePanel);
+      $("mobilePanelToggle").addEventListener("click", toggleSidePanel);
+      $("hazardType").addEventListener("change", updateHazardSubTypes);
+      $("hazardSubType").addEventListener("change", updateDetailedHazards);
+      $("emergencyDescription").addEventListener("input", updateWordCount);
+      $("regionInput").addEventListener("change", loadProvincesForRegion);
+      $("provinceInput").addEventListener("change", loadCitiesForSelection);
+      $("cityInput").addEventListener("change", loadBarangaysForCity);
+      $("addLocationBtn").addEventListener("click", addLocation);
+      $("findCoordsBtn").addEventListener("click", findCoordinates);
+      $("saveDraftBtn").addEventListener("click", saveDraft);
+      $("refreshBtn").addEventListener("click", refreshData);
+      $("downloadWordBtn").addEventListener("click", downloadWord);
+      $("submitBtn").addEventListener("click", submitForm);
+      window.addEventListener("online", () => {
+        updateConnectionStatus();
+        toast("Connection restored. You can submit saved drafts.", "ok");
+      });
+      window.addEventListener("offline", () => {
+        updateConnectionStatus();
+        toast("Offline mode active. Drafts remain available on this device.", "warn");
+      });
+      document.querySelectorAll("[data-section-link]").forEach((link) => {
+        link.addEventListener("click", (event) => {
+          event.preventDefault();
+          state.completedSections.add(state.activeSection);
+          setActiveSection(link.dataset.sectionLink);
+        });
+      });
+      document.querySelectorAll("[data-section-next]").forEach((button) => {
+        button.addEventListener("click", () => goRelativeSection(1));
+      });
+      document.querySelectorAll("[data-section-back]").forEach((button) => {
+        button.addEventListener("click", () => goRelativeSection(-1));
+      });
+      document.querySelectorAll("input, select, textarea").forEach((field) => {
+        field.addEventListener("input", updateProgressMeters);
+        field.addEventListener("change", updateProgressMeters);
+      });
+      $("populationSections").addEventListener("input", handlePopulationInput);
+      $("needsSector").addEventListener("change", updateNeedsObservations);
+      $("needsGrade").addEventListener("change", updateNeedsObservations);
+      $("addNeedsBtn").addEventListener("click", addNeedsAssessment);
+      $("clearNeedsBtn").addEventListener("click", clearNeedsEntry);
+      $("addLocalResponseBtn").addEventListener("click", addLocalResponses);
+      $("addMemberBtn").addEventListener("click", addMember);
+      $("refreshReviewBtn").addEventListener("click", renderReview);
+      $("memberOrg").addEventListener("change", () => {
+        $("memberOrgOtherWrap").style.display = $("memberOrg").value === "Others" ? "" : "none";
+      });
+      $("boundaryUpload").addEventListener("change", () => {
+        const file = $("boundaryUpload").files?.[0];
+        if (!file) return;
+        $("boundaryStatus").textContent = file.name.endsWith(".geojson") || file.name.endsWith(".json")
+          ? `Boundary file selected: ${file.name}. Heat bubbles will continue to use affected-individual counts.`
+          : `Boundary file selected: ${file.name}. For browser preview, convert zipped shapefile boundaries to GeoJSON.`;
+      });
+      $("localResponseRows").addEventListener("input", updateProgressMeters);
+      $("localResponseRows").addEventListener("change", updateProgressMeters);
+      $("needsSummaryRows").addEventListener("click", (event) => {
+        const index = event.target.dataset.removeNeeds;
+        if (index === undefined) return;
+        state.needsAssessments.splice(Number(index), 1);
+        renderNeedsSummary();
+      });
+      $("localResponseSummaryRows").addEventListener("click", (event) => {
+        const index = event.target.dataset.removeResponse;
+        if (index === undefined) return;
+        state.localResponses.splice(Number(index), 1);
+        renderLocalResponseSummary();
+      });
+      $("memberRows").addEventListener("click", (event) => {
+        const index = event.target.dataset.removeMember;
+        if (index === undefined) return;
+        state.teamMembers.splice(Number(index), 1);
+        renderMembers();
+      });
+      $("locationRows").addEventListener("click", (event) => {
+        const index = event.target.dataset.removeLocation;
+        if (index === undefined) return;
+        const [removed] = state.locations.splice(Number(index), 1);
+        if (removed?.id) delete state.populationDetails[removed.id];
+        renderLocations();
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      registerOfflineApp();
+      wireEvents();
+      applyMobilePanelDefault();
+      updateHazardSubTypes();
+      updateDetailedHazards();
+      updateNeedsObservations();
+      updateWordCount();
+      renderLocalResponseRows();
+      renderLocations();
+      renderNeedsSummary();
+      renderLocalResponseSummary();
+      renderMembers();
+      renderReview();
+      setActiveSection("section-a");
+      await loadRegions();
+      restoreDraft();
+    });
+  </script>
+</body>
+</html>
